@@ -1,0 +1,27 @@
+name: SemVer CI
+on:
+  push:
+    branches: [main]
+    paths: ["**.rb", ".github/workflows/**"]
+  pull_request:
+    paths: ["**.rb", ".github/workflows/**"]
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    outputs:
+      ruby-ver: ${{ steps.info.outputs.ver }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: info
+        run: |
+          ruby -cw bump_version.rb
+          ruby -cw test_bump.rb
+          echo "ver=$(ruby -e 'print RUBY_VERSION')" >> "GITHUB_OUTPUT"
+    test:
+      needs: lint
+      runs-on: ubuntu-latest
+      steps:
+        - uses: actions/checkout@v4
+        
